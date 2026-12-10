@@ -1,0 +1,30 @@
+[package]
+name = "laravel-tinker"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+description = "Tinker for Laravel Rust: an interactive console with your database, models, cache and Artisan, scripted in Rhai."
+repository = "https://github.com/rivervo/laravel-tinker"
+readme = "README.md"
+keywords = ["laravel", "tinker", "repl", "console", "rhai"]
+categories = ["development-tools", "command-line-utilities"]
+include = ["src/**", "Cargo.toml", "README.md", "LICENSE.md", "CHANGELOG.md", "rustfmt.toml"]
+
+[lib]
+name = "laravel_tinker"
+
+[dependencies]
+laravel-rust = { version = "0.3", default-features = false, features = ["database"] }
+laravel_console = { package = "laravel-rust-console", version = "0.3" }
+rhai = { version = "1.27", features = ["serde", "no_custom_syntax"] }
+rustyline = { version = "19", default-features = false, features = ["with-file-history"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+tokio = { version = "1", features = ["rt", "rt-multi-thread"] }
+
+[dev-dependencies]
+laravel-rust = { version = "0.3", default-features = false, features = ["database", "database-sqlite"] }
+tokio = { version = "1", features = ["rt", "macros"] }
+
+[package.metadata.docs.rs]
+features = []
