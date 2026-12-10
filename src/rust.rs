@@ -2,69 +2,41 @@
 //! application loaded.
 //!
 //! The command starts `evcxr` (install it with `cargo install evcxr_repl`) with your application
-//! crate as a dependency and boots it once. Run code inside the application with [`t!`](crate::t):
+//! crate as a dependency. Run code inside the application with `t!`, which boots it:
 //!
 //! ```text
 //! >> t!(User::query().count().await)
 //! Ok(3)
-//! >> let user = t!(User::find_or_fail(1).await)?;
+//! >> let user: User = t!(User::find_or_fail(1).await)?;
 //! >> t!(laravel::cache::get::<u64>("visits").await)
 //! ```
 //!
-//! Each line compiles, so the first one takes as long as building the application, and later
-//! ones a second or two. It needs the Rust toolchain on the machine; the Rhai shell doesn't.
+//! Each line compiles. The first session builds the application into `target/tinker`, which
+//! takes a few minutes; later sessions start in about half a minute. It needs the Rust toolchain on the machine; the Rhai shell doesn't.
 
-use std::future::Future;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::OnceLock;
 
 use laravel::Application;
 use laravel::console::Console;
 
-static APP: OnceLock<Application> = OnceLock::new();
-static RUNTIME: OnceLock<tokio::runtime::Runtime> = OnceLock::new();
-
-/// Keeps the application for [`run`]. The session's prelude calls it with `app::create()`.
+/// Runs `callback` inside `app` and waits for it. The session's `t!` macro calls it with
+/// `app::create()`.
+///
+/// evcxr compiles each input into a library of its own, with its own copy of every static, so an
+/// application kept from an earlier input wouldn't be the one this input's helpers look for. Each
+/// `t!` therefore boots the application again; values you keep in variables stay.
 ///
 /// # Panics
 ///
-/// Panics when the runtime can't start.
-pub fn boot(app: Application) {
-    let _ = APP.set(app);
-}
-
-/// Runs `callback` inside the booted application and waits for it. [`t!`](crate::t) calls it.
-///
-/// # Panics
-///
-/// Panics before [`boot`], or when the application fails to boot.
-pub fn run<T>(callback: impl AsyncFnOnce() -> T) -> T {
-    let app = APP.get().expect("call laravel_tinker::rust::boot(app::create()) first");
-    runtime().block_on(app.scope(callback))
-}
-
-/// Waits for a future outside the application, such as one that doesn't use its helpers.
-pub fn wait<F: Future>(future: F) -> F::Output {
-    runtime().block_on(future)
-}
-
-fn runtime() -> &'static tokio::runtime::Runtime {
-    RUNTIME.get_or_init(|| {
-        tokio::runtime::Builder::new_multi_thread()
-            .enable_all()
-            .build()
-            .expect("the Tinker runtime starts")
-    })
-}
-
-/// Runs the code inside the application, as `t!(User::query().count().await)`.
-#[macro_export]
-macro_rules! t {
-    ($($code:tt)*) => {
-        $crate::rust::run(async || { $($code)* })
-    };
+/// Panics when the runtime can't start or the application fails to boot.
+pub fn run<T>(app: Application, callback: impl AsyncFnOnce() -> T) -> T {
+    tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .expect("the Tinker runtime starts")
+        .block_on(app.scope(callback))
 }
 
 /// Starts the evcxr session for the `tinker --rust` command.
@@ -86,6 +58,11 @@ pub(crate) fn start(console: &mut Console, execute: Option<&str>) -> laravel::Re
     }
     let mut command = Command::new(std::env::var_os("TINKER_EVCXR").unwrap_or_else(|| "evcxr".into()));
     command.env("EVCXR_CONFIG_DIR", &folder).current_dir(&root);
+    // evcxr builds in a new temporary folder per session by default, so every session would build
+    // the application again. Keep its build in the application's target folder instead.
+    if std::env::var_os("EVCXR_TMPDIR").is_none() {
+        command.env("EVCXR_TMPDIR", root.join("target").join("tinker"));
+    }
     let status = match execute {
         None => command.status(),
         Some(code) => command.stdin(Stdio::piped()).spawn().and_then(|mut child| {
@@ -158,7 +135,9 @@ impl CrateInfo {
         } else {
             String::new()
         };
-        format!("use laravel_tinker::t;\n{models}laravel_tinker::rust::boot({library}::create());\n")
+        format!(
+            "macro_rules! t {{ ($($code:tt)*) => {{ laravel_tinker::rust::run({library}::create(), async || {{ $($code)* }}) }}; }}\n{models}"
+        )
     }
 }
 
@@ -207,7 +186,8 @@ mod tests {
         assert!(info.init().starts_with(":dep my-app = { path = \"/srv/app\" }\n"));
         assert_eq!(
             info.prelude(),
-            "use laravel_tinker::t;\nuse app::models::*;\nlaravel_tinker::rust::boot(app::create());\n"
+            "macro_rules! t { ($($code:tt)*) => { laravel_tinker::rust::run(app::create(), async || { $($code)* }) }; }\n\
+             use app::models::*;\n"
         );
     }
 }

@@ -130,18 +130,21 @@ cargo run -- tinker --rust
 ```
 
 The session depends on your application crate (its `src/lib.rs`, as the Laravel Rust skeleton has
-it), boots it with `app::create()`, and imports `app::models::*` when the crate has a public
-`models` module. Run code inside the application with `t!`:
+it) and imports `app::models::*` when the crate has a public `models` module. Run code inside the
+application with `t!`, which boots it with `app::create()`. evcxr compiles each input separately,
+so every `t!` boots the application again; values you keep in variables stay. evcxr needs a
+variable's type when it can't infer it: `let count: u64 = ...`.
 
 ```text
 >> t!(User::query().count().await)
 Ok(3)
->> let user = t!(User::find_or_fail(1).await)?;
+>> let user: User = t!(User::find_or_fail(1).await)?;
 >> t!(laravel::cache::get::<u64>("visits").await)
 Ok(None)
 ```
 
-`tinker --rust --execute '...'` runs one input and exits. Set `TINKER_EVCXR` when `evcxr` isn't on
+The first session builds your application into `target/tinker`, which takes a few minutes; later
+sessions start in about half a minute. `tinker --rust --execute '...'` runs one input and exits. Set `TINKER_EVCXR` when `evcxr` isn't on
 your `PATH`.
 
 ## Not yet ported (planned for a later release)
