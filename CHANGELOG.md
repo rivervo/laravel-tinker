@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- `sqlite`, `postgres` and `mysql` features for when nothing else selects a database driver; docs.rs builds with `sqlite`.
+
 ## 0.1.0
 
 - The `tinker` command: an interactive Rhai shell with history, completion and multi-line input; `include` files and `--execute`.
