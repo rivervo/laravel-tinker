@@ -154,6 +154,10 @@ your `PATH`.
 - Relations, `or_where` and nested conditions, joins and pagination in the Rhai shell.
 - PsySH's `doc`, `show` and `wtf` commands, and the `tinker.php` config's aliases and casters.
 
+## Related
+
+- [tpharaoh/laravel-rust-tinker](https://github.com/tpharaoh/laravel-rust-tinker): an evcxr-based Rust REPL for Laravel Rust.
+
 ## License
 
 MIT. Laravel Tinker is © Taylor Otwell; this port is © Rivervo.
