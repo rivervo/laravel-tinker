@@ -2,7 +2,10 @@
 
 ## Unreleased
 
-- Supports laravel-rust 0.4: the requirement is now `>=0.3, <1`. Applications on laravel-rust 0.3 keep working.
+## 0.2.0 — 2026-12-17
+
+- Requires laravel-rust 0.4 and laravel-rust-console 0.4 (`"0.4"`). Tinker uses none of the APIs 0.4 changed, so its code doesn't change. Thanks @MElkmeshi (#1). Applications follow the [laravel-rust upgrade guide](https://github.com/laravel/rust-framework/blob/v0.4.0/docs/upgrade.md).
+- Dependencies: tokio 1.54.2, indexmap 2.15 (lockfile).
 
 ## 0.1.1
 
