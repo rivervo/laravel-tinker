@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Supports laravel-rust 0.4: the requirement is now `>=0.3, <1`. Applications on laravel-rust 0.3 keep working.
+
 ## 0.1.1
 
 - `sqlite`, `postgres` and `mysql` features for when nothing else selects a database driver; docs.rs builds with `sqlite`.
