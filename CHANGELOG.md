@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 — 2026-12-24
+
+- Requires laravel-rust 0.5 and laravel-rust-console 0.5 (`"0.5"`). Tinker uses none of the APIs 0.5 changed, so its code doesn't change. Applications on laravel-rust 0.4 keep using 0.2.x. Applications follow the [laravel-rust upgrade guide](https://github.com/laravel/rust-framework/blob/v0.5.0/docs/upgrade.md).
+- Dependency updates in the lockfile, including tokio 1.55.0 and libc 0.2.192.
 
 ## 0.2.0 — 2026-12-17
 

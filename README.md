@@ -36,7 +36,7 @@ Application::configure()
 
 ```text
 $ cargo run -- tinker
-Tinker for Laravel Rust 0.1.0 (Rhai). Type `help` for examples and `exit` to leave.
+Tinker for Laravel Rust 0.3.0 (Rhai). Type `help` for examples and `exit` to leave.
 > User::count()
 = 3
 > User::where("votes", ">", 100).latest().limit(2).get()
