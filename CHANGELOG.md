@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 — 2026-12-30
+
+- Requires laravel-rust 0.7 and laravel-rust-console 0.7 (`"0.7"`). There is no release for laravel-rust 0.6; Tinker moves straight from 0.5 to 0.7. It uses none of the APIs 0.6 and 0.7 changed, so its code doesn't change. Applications on laravel-rust 0.5 keep using 0.3.x. Applications follow the [laravel-rust upgrade guide](https://github.com/laravel/rust-framework/blob/v0.7.0/docs/upgrade.md).
+- Dependencies: rhai 1.28.0, tokio 1.55.1 (lockfile).
+
 ## 0.3.0 — 2026-12-24
 
 - Requires laravel-rust 0.5 and laravel-rust-console 0.5 (`"0.5"`). Tinker uses none of the APIs 0.5 changed, so its code doesn't change. Applications on laravel-rust 0.4 keep using 0.2.x. Applications follow the [laravel-rust upgrade guide](https://github.com/laravel/rust-framework/blob/v0.5.0/docs/upgrade.md).
